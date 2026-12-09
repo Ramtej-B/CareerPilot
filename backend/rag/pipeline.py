@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -83,18 +84,24 @@ class DualVectorRAGPipeline:
         if self._initialized:
             return
 
-        # 1. Initialize ChromaDB
-        try:
-            import chromadb
-
-            client = chromadb.PersistentClient(path=str(self.chroma_dir))
-            self._chroma_collection = client.get_or_create_collection(
-                name="careerpilot_knowledge",
-                metadata={"hnsw:space": "cosine"},
-            )
-        except Exception as exc:
-            logger.warning("ChromaDB unavailable: %s", exc)
+        # 1. Initialize ChromaDB (skipped on Render 512MB tier unless explicitly enabled)
+        enable_chroma = os.environ.get("RAG_ENABLE_CHROMADB", "auto").strip().lower()
+        is_render = os.environ.get("RENDER", "").strip().lower() == "true"
+        if enable_chroma == "false" or (enable_chroma == "auto" and is_render):
             self._chroma_collection = None
+        else:
+            try:
+                import chromadb
+
+                client = chromadb.PersistentClient(path=str(self.chroma_dir))
+                self._chroma_collection = client.get_or_create_collection(
+                    name="careerpilot_knowledge",
+                    metadata={"hnsw:space": "cosine"},
+                    embedding_function=None,
+                )
+            except Exception as exc:
+                logger.warning("ChromaDB unavailable: %s", exc)
+                self._chroma_collection = None
 
         # 2. Initialize FAISS index from disk if available
         faiss_index_file = self.faiss_dir / "careerpilot.index"
@@ -337,7 +344,7 @@ class DualVectorRAGPipeline:
                         rank_score = (sim * 0.7) + (auth * 0.15) + (reg * 0.15)
                         results.append((rank_score, sim, meta, doc, "chromadb"))
 
-        if engine in ("faiss", "hybrid") and self._faiss_index is not None:
+        if (engine in ("faiss", "hybrid") or self._chroma_collection is None) and self._faiss_index is not None:
             if self._faiss_index.ntotal > 0 and self._faiss_records:
                 k = min(max(top_k * 2, top_k), self._faiss_index.ntotal)
                 scores, indices = self._faiss_index.search(
