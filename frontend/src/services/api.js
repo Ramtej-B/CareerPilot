@@ -187,7 +187,7 @@ export function parseSkillsInput(skillsInput) {
 }
 
 export async function checkBackendHealth() {
-  const response = await apiClient.get('/api/health', { timeout: 6000 })
+  const response = await apiClient.get('/api/health', { timeout: 25000 })
   return response.data
 }
 
