@@ -17,6 +17,7 @@ import {
   FolderOpen,
   Layers,
   ShieldAlert,
+  Sparkles,
   Target,
 } from 'lucide-react'
 import CareerForm from '../components/CareerForm'
@@ -121,12 +122,45 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {/* Friendly Welcome Banner */}
+      <section className="relative overflow-hidden rounded-3xl border border-teal-500/20 bg-gradient-to-br from-teal-500/15 via-sky-500/10 to-amber-500/10 p-6 shadow-xl shadow-black/20">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-400/10 px-3 py-1 text-xs font-medium text-teal-200">
+              <Sparkles className="h-3.5 w-3.5 text-teal-300" />
+              <span>Your Personal Career Guide</span>
+            </div>
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              Welcome back! Ready to build your roadmap?
+            </h1>
+            <p className="max-w-2xl text-sm text-slate-300">
+              Set your target role, share your current skills, and get a friendly, step-by-step study plan tailored to your daily schedule.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2.5">
+            <Link
+              to="/roadmap"
+              className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-4 py-2.5 text-xs font-semibold text-slate-950 shadow-md shadow-teal-500/20 transition hover:bg-teal-400"
+            >
+              <span>View Roadmap</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              to="/ai-mentor"
+              className="inline-flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-500/10 px-4 py-2.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/20"
+            >
+              <span>Ask AI Mentor</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Saved Roadmaps Switcher */}
       {savedRoadmaps.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-[#0b1120]/80 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#0d1526]/85 px-4 py-3">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
-            <FolderOpen className="h-4 w-4 text-violet-400" />
-            <span>Saved SQLite Roadmaps ({savedRoadmaps.length}):</span>
+            <FolderOpen className="h-4 w-4 text-teal-400" />
+            <span>Saved Roadmaps ({savedRoadmaps.length}):</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {savedRoadmaps.slice(0, 5).map((item) => {
@@ -140,7 +174,7 @@ export default function Dashboard() {
                   className={[
                     'rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors',
                     isCurrent
-                      ? 'border-violet-500/50 bg-violet-500/15 text-violet-200'
+                      ? 'border-teal-500/50 bg-teal-500/15 text-teal-200'
                       : 'border-slate-800 bg-slate-900/80 text-slate-300 hover:border-slate-700 hover:text-white',
                   ].join(' ')}
                 >
@@ -154,62 +188,62 @@ export default function Dashboard() {
 
       {/* Top Overview Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-slate-800/90 bg-[#0b1120]/85 p-4 shadow-lg shadow-black/20">
+        <div className="rounded-2xl border border-teal-500/20 bg-[#0d1526]/90 p-4 shadow-lg shadow-black/20 transition hover:border-teal-500/40">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Target Role</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
+            <span className="text-xs font-medium text-slate-300">Your Goal</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 text-teal-400">
               <Target className="h-4 w-4" />
             </span>
           </div>
           <p className="mt-2 truncate text-base font-semibold text-white">
-            {planResult?.career_goal || formValues.careerGoal.trim() || 'Not specified'}
+            {planResult?.career_goal || formValues.careerGoal.trim() || 'Pick a career goal'}
           </p>
-          <p className="mt-1 truncate text-[11px] text-slate-500">
-            {careerProfile?.domain || 'Universal domain support'}
+          <p className="mt-1 truncate text-[11px] text-slate-400">
+            {careerProfile?.domain || 'Any field or industry'}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-[#0b1120]/85 p-4 shadow-lg shadow-black/20">
+        <div className="rounded-2xl border border-sky-500/20 bg-[#0d1526]/90 p-4 shadow-lg shadow-black/20 transition hover:border-sky-500/40">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">
-              Preparation Readiness
+            <span className="text-xs font-medium text-slate-300">
+              Readiness Score
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-400">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
               <Layers className="h-4 w-4" />
             </span>
           </div>
           <p className="mt-2 text-base font-semibold text-white">
             {readiness
               ? `${readiness.preparation_readiness_score}%`
-              : `${activeSkills.length} baseline skills`}
+              : `${activeSkills.length} skills added`}
           </p>
-          <p className="mt-1 truncate text-[11px] text-slate-500">
+          <p className="mt-1 truncate text-[11px] text-slate-400">
             {readiness
               ? `Self: ${readiness.self_reported_coverage_pct}% • Verified: ${readiness.verified_assessment_coverage_pct}%`
-              : 'Calculated deterministically after generation'}
+              : 'Updates once your plan is ready'}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-[#0b1120]/85 p-4 shadow-lg shadow-black/20">
+        <div className="rounded-2xl border border-amber-500/20 bg-[#0d1526]/90 p-4 shadow-lg shadow-black/20 transition hover:border-amber-500/40">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Study Budget</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
+            <span className="text-xs font-medium text-slate-300">Study Plan</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
               <Clock className="h-4 w-4" />
             </span>
           </div>
           <p className="mt-2 text-base font-semibold text-white">
             {totalPlannedHours !== null ? `${totalPlannedHours} total hrs` : '—'}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-400">
             {readiness
               ? `Est. effort needed: ${readiness.remaining_estimated_hours} hrs`
               : `${formValues.studyHours} hrs/day × ${formValues.duration} days`}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-[#0b1120]/85 p-4 shadow-lg shadow-black/20">
+        <div className="rounded-2xl border border-emerald-500/20 bg-[#0d1526]/90 p-4 shadow-lg shadow-black/20 transition hover:border-emerald-500/40">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">AI & RAG Stack</span>
+            <span className="text-xs font-medium text-slate-300">Assistant Status</span>
             <span
               className={[
                 'flex h-8 w-8 items-center justify-center rounded-lg',
@@ -222,9 +256,9 @@ export default function Dashboard() {
             </span>
           </div>
           <p className="mt-2 text-base font-semibold text-white">
-            {backendStatus.state === 'connected' ? 'LangGraph + Groq' : 'Offline'}
+            {backendStatus.state === 'connected' ? 'Connected & Ready' : 'Offline'}
           </p>
-          <p className="mt-1 truncate text-[11px] text-slate-500">
+          <p className="mt-1 truncate text-[11px] text-slate-400">
             {backendStatus.details?.models?.reasoning || backendStatus.apiUrl}
           </p>
         </div>
@@ -277,7 +311,7 @@ export default function Dashboard() {
                   >
                     <defs>
                       <linearGradient id="cpBarGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.95} />
+                        <stop offset="0%" stopColor="#14b8a6" stopOpacity={0.95} />
                         <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.75} />
                       </linearGradient>
                     </defs>
