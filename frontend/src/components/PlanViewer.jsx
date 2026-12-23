@@ -145,8 +145,8 @@ export default function PlanViewer({
 
   if (!planResult) {
     return (
-      <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-[#0b1120]/60 p-8 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/15 to-blue-500/15 text-violet-300 ring-1 ring-violet-500/25">
+      <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed border-teal-500/25 bg-[#0d1526]/65 p-8 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500/20 to-sky-500/20 text-teal-300 ring-1 ring-teal-500/30">
           <Compass className="h-7 w-7" />
         </div>
         <h3 className="mt-4 text-lg font-semibold text-white">
@@ -166,7 +166,7 @@ export default function PlanViewer({
     Number(planResult.study_hours || 0) * Number(planResult.duration || 0)
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b1120]/90 shadow-xl shadow-black/30">
+    <article className="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0d1526]/85 shadow-xl shadow-black/25">
       <div className="border-b border-slate-800/80 bg-slate-900/50 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">

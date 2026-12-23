@@ -81,7 +81,7 @@ export default function Header({ onOpenMobileMenu }) {
   const isChecking = backendStatus.state === 'checking'
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-slate-800/70 bg-[#0a101f]/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -107,9 +107,9 @@ export default function Header({ onOpenMobileMenu }) {
           {planResult && pathname !== '/roadmap' && (
             <Link
               to="/roadmap"
-              className="hidden items-center gap-1.5 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-violet-200 transition-colors hover:bg-violet-500/20 sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-xl border border-teal-500/30 bg-teal-500/10 px-3 py-1.5 text-xs font-medium text-teal-200 transition-colors hover:bg-teal-500/20 sm:inline-flex"
             >
-              <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+              <Sparkles className="h-3.5 w-3.5 text-teal-400" />
               Interactive Roadmap
             </Link>
           )}
@@ -176,7 +176,7 @@ export default function Header({ onOpenMobileMenu }) {
 
           {user && (
             <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs text-slate-300">
-              <User className="h-3.5 w-3.5 text-violet-400" />
+              <User className="h-3.5 w-3.5 text-teal-400" />
               <span className="hidden max-w-[100px] truncate font-medium sm:inline">
                 {user.username}
               </span>

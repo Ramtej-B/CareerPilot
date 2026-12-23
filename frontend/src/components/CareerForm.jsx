@@ -148,12 +148,12 @@ export default function CareerForm({ onSuccess }) {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-[#0b1120]/90 p-5 shadow-xl shadow-black/30 sm:p-6">
+    <section className="rounded-2xl border border-slate-800/80 bg-[#0d1526]/85 p-5 shadow-xl shadow-black/25 sm:p-6">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-violet-500/10 px-2.5 py-1 text-xs font-medium text-violet-300 ring-1 ring-violet-500/25">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-teal-500/10 px-2.5 py-1 text-xs font-medium text-teal-300 ring-1 ring-teal-500/25">
             <Sparkles className="h-3.5 w-3.5" />
-            Universal Career Onboarding
+            Career Goal Builder
           </span>
           <h2 className="mt-2.5 text-lg font-semibold tracking-tight text-white">
             Design Your Career Pathway
@@ -183,7 +183,7 @@ export default function CareerForm({ onSuccess }) {
             htmlFor="careerGoal"
             className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-200"
           >
-            <Target className="h-3.5 w-3.5 text-violet-400" />
+            <Target className="h-3.5 w-3.5 text-teal-400" />
             Target Profession, Skill, or Natural Language Goal *
           </label>
           <textarea
@@ -200,7 +200,7 @@ export default function CareerForm({ onSuccess }) {
               'w-full resize-none rounded-xl border bg-slate-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition-colors disabled:opacity-60',
               fieldErrors.careerGoal
                 ? 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
-                : 'border-slate-800 focus:border-violet-500 focus:ring-violet-500/20',
+                : 'border-slate-800 focus:border-teal-400 focus:ring-teal-500/20',
             ].join(' ')}
           />
           {fieldErrors.careerGoal && (
@@ -565,7 +565,7 @@ export default function CareerForm({ onSuccess }) {
         <button
           type="submit"
           disabled={isGenerating}
-          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/50 transition-all hover:from-violet-500 hover:via-indigo-500 hover:to-blue-500 focus:outline-none focus:ring-2 focus:ring-violet-400/50 disabled:opacity-60"
+          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-500 px-4 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-teal-950/40 transition-all hover:from-teal-400 hover:via-cyan-400 hover:to-sky-400 focus:outline-none focus:ring-2 focus:ring-teal-400/50 disabled:opacity-60"
         >
           {isGenerating ? (
             <>

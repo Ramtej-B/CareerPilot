@@ -18,7 +18,7 @@ export default function Login() {
 
   if (isAuthLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070b14] text-slate-300">
+      <div className="flex min-h-screen items-center justify-center text-slate-300">
         Verifying session...
       </div>
     )
@@ -48,19 +48,19 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#070b14] px-4 py-12 text-slate-100">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800/90 bg-slate-900/75 p-7 shadow-2xl shadow-black/50 backdrop-blur-xl">
+    <div className="flex min-h-screen items-center justify-center px-4 py-12 text-slate-100">
+      <div className="w-full max-w-md rounded-3xl border border-teal-500/20 bg-[#0d1526]/85 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/25">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-sky-500 text-slate-950 shadow-lg shadow-teal-500/25">
             <Compass className="h-6 w-6" />
           </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-white">CareerPilot</h1>
-            <p className="text-xs text-slate-400">Universal AI Career Roadmap Platform</p>
+            <p className="text-xs text-slate-300">Your friendly AI career roadmap companion</p>
           </div>
         </div>
 
-        <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 p-1">
+        <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800/80 bg-slate-950/60 p-1">
           <button
             type="button"
             onClick={() => {
@@ -68,9 +68,9 @@ export default function Login() {
               setError('')
             }}
             className={[
-              'flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-medium transition-colors',
+              'flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors',
               mode === 'login'
-                ? 'bg-violet-600 text-white shadow-sm'
+                ? 'bg-teal-500 text-slate-950 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200',
             ].join(' ')}
           >
@@ -84,9 +84,9 @@ export default function Login() {
               setError('')
             }}
             className={[
-              'flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-medium transition-colors',
+              'flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors',
               mode === 'register'
-                ? 'bg-violet-600 text-white shadow-sm'
+                ? 'bg-teal-500 text-slate-950 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200',
             ].join(' ')}
           >
@@ -115,7 +115,7 @@ export default function Login() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter your username"
-                className="w-full rounded-xl border border-slate-800 bg-slate-950/80 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-800 bg-slate-950/80 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none"
               />
             </div>
           </div>
@@ -132,7 +132,7 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
-                className="w-full rounded-xl border border-slate-800 bg-slate-950/80 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-800 bg-slate-950/80 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none"
               />
             </div>
           </div>
@@ -140,7 +140,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-violet-600/25 transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-teal-500/25 transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting
               ? mode === 'register'

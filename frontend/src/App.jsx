@@ -25,7 +25,7 @@ function RequireAuth({ children }) {
 
   if (isAuthLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070b14] text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center text-sm text-slate-300">
         Verifying session...
       </div>
     )

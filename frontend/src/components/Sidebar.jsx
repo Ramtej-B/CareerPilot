@@ -118,8 +118,8 @@ const NAV_ITEMS = [
 function BrandLogo({ collapsed }) {
   return (
     <div className="flex items-center gap-3 overflow-hidden">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 shadow-lg shadow-violet-950/60 ring-1 ring-white/15">
-        <Compass className="h-5 w-5 text-white" />
+      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 via-cyan-500 to-sky-500 shadow-lg shadow-teal-950/60 ring-1 ring-white/15">
+        <Compass className="h-5 w-5 text-slate-950" />
       </div>
       {!collapsed && (
         <div className="min-w-0">
@@ -127,7 +127,7 @@ function BrandLogo({ collapsed }) {
             <span className="truncate text-base font-semibold tracking-tight text-white">
               CareerPilot
             </span>
-            <span className="rounded-md bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-medium text-violet-300 ring-1 ring-violet-500/30">
+            <span className="rounded-md bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-medium text-teal-300 ring-1 ring-teal-500/30">
               AI
             </span>
           </div>
@@ -185,7 +185,7 @@ export default function Sidebar({
                   'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
                   collapsed ? 'justify-center px-2' : '',
                   isActive
-                    ? 'bg-gradient-to-r from-violet-600/20 via-indigo-600/15 to-blue-600/10 text-white ring-1 ring-violet-500/35 shadow-sm shadow-violet-950/30'
+                    ? 'bg-gradient-to-r from-teal-500/20 via-cyan-500/15 to-sky-500/10 text-white ring-1 ring-teal-500/35 shadow-sm shadow-teal-950/30'
                     : 'text-slate-300 hover:bg-slate-800/60 hover:text-white',
                 ].join(' ')
               }
@@ -196,8 +196,8 @@ export default function Sidebar({
                     className={[
                       'h-[18px] w-[18px] shrink-0 transition-colors',
                       isActive
-                        ? 'text-violet-400'
-                        : 'text-slate-400 group-hover:text-blue-400',
+                        ? 'text-teal-400'
+                        : 'text-slate-400 group-hover:text-sky-400',
                     ].join(' ')}
                   />
                   {!collapsed && (
@@ -224,7 +224,7 @@ export default function Sidebar({
     <>
       <aside
         className={[
-          'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-slate-800/80 bg-[#0b1120]/95 backdrop-blur-xl transition-all duration-200',
+          'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-slate-800/70 bg-[#0a101f]/90 backdrop-blur-xl transition-all duration-200',
           isCollapsed ? 'lg:w-[76px]' : 'lg:w-64',
         ].join(' ')}
       >
@@ -272,7 +272,7 @@ export default function Sidebar({
                   Active Roadmap
                 </p>
                 {typeof readiness === 'number' && (
-                  <span className="text-[11px] font-semibold text-violet-300">
+                  <span className="text-[11px] font-semibold text-teal-300">
                     {readiness}%
                   </span>
                 )}
@@ -295,7 +295,7 @@ export default function Sidebar({
 
       <aside
         className={[
-          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-800 bg-[#0b1120] shadow-2xl transition-transform duration-200 lg:hidden',
+          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-800 bg-[#0a101f] shadow-2xl transition-transform duration-200 lg:hidden',
           isMobileOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
         aria-label="Mobile Navigation"
