@@ -1011,26 +1011,36 @@ def rag_ingest():
 def rag_query():
     body = request.get_json(silent=True) or {}
     query = str(body.get("query", "")).strip()
-    engine = str(body.get("engine", "chromadb")).strip().lower()
+    engine = str(body.get("engine", "hybrid")).strip().lower()
     if engine not in {"chromadb", "faiss", "hybrid"}:
-        engine = "chromadb"
-    top_k = max(1, min(10, int(body.get("top_k", 4))))
+        engine = "hybrid"
+    top_k = max(1, min(10, int(body.get("top_k", 5))))
 
     if not query:
         return jsonify({"status": "error", "error": "Query cannot be empty."}), 400
 
     try:
-        refs = rag_pipeline.retrieve(query=query, top_k=top_k, engine=engine)
-        return jsonify(
-            {
-                "status": "success",
-                "engine": engine,
-                "results": [r.model_dump() for r in refs],
-            }
+        search_result = rag_pipeline.retrieve_study_resources(
+            query=query,
+            top_k=top_k,
+            engine=engine,
+            career_goal=str(body.get("career_goal", "")).strip(),
+            country=str(body.get("country", "")).strip(),
+            subject=str(body.get("subject", "")).strip(),
+            phase=str(body.get("phase", "")).strip(),
+            proficiency=str(body.get("proficiency", "")).strip(),
+            language=str(body.get("language", "")).strip(),
+            resource_type=str(body.get("resource_type", "")).strip(),
+            difficulty_level=str(body.get("difficulty_level", "")).strip(),
+            cost_tier=str(body.get("cost_tier", "")).strip(),
+            content_kind=str(body.get("content_kind", "all")).strip() or "all",
+            scope=str(body.get("scope", "active_career")).strip().lower() or "active_career",
+            allow_web_search=bool(body.get("allow_web_search", True)),
         )
-    except Exception as exc:
-        logger.exception("RAG query failed")
-        return jsonify({"status": "error", "error": str(exc)}), 500
+        return jsonify({"status": "success", **search_result})
+    except Exception:
+        logger.exception("Study Library search failed")
+        return jsonify({"status": "error", "error": "Search is temporarily unavailable. Please try again."}), 500
 
 
 if __name__ == "__main__":

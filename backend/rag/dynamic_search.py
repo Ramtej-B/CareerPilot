@@ -13,8 +13,28 @@ from config import RAG_SEARCH_PROVIDER, TAVILY_API_KEY
 
 logger = logging.getLogger(__name__)
 
-AUTHORITATIVE_TLDS = (".gov", ".edu", ".gov.in", ".gov.uk", ".gov.au", ".ac.uk", ".edu.in", ".org")
 AUTHORITATIVE_DOMAINS = (
+    # Indian civil service, geospatial & open education
+    "upsc.gov.in",
+    "isro.gov.in",
+    "nrsc.gov.in",
+    "iirs.gov.in",
+    "bhuvan.nrsc.gov.in",
+    "ncert.nic.in",
+    "ignou.ac.in",
+    "egyankosh.ac.in",
+    "nptel.ac.in",
+    "swayam.gov.in",
+    "epgp.inflibnet.ac.in",
+    "ndl.iitkgp.ac.in",
+    "data.gov.in",
+    "nic.in",
+    "india.gov.in",
+    "dgca.gov.in",
+    "icai.org",
+    "nmc.org.in",
+    "barcouncilofindia.org",
+    # Global standards, technical & academic sources
     "python.org",
     "docs.python.org",
     "pytorch.org",
@@ -24,16 +44,22 @@ AUTHORITATIVE_DOMAINS = (
     "qiskit.org",
     "ieee.org",
     "acm.org",
+    "nist.gov",
+    "ncees.org",
     "faa.gov",
-    "dgca.gov.in",
     "easa.europa.eu",
-    "icai.org",
     "bls.gov",
     "onetonline.org",
-    "coursera.org",
-    "edx.org",
+    "who.int",
+    "arxiv.org",
+    "ocw.mit.edu",
     "mit.edu",
     "stanford.edu",
+    "khanacademy.org",
+    "coursera.org",
+    "edx.org",
+    "developer.mozilla.org",
+    "freecodecamp.org",
     "wikipedia.org",
 )
 
@@ -83,25 +109,22 @@ def sanitize_untrusted_text(raw_text: str, max_chars: int = 3500) -> str:
 
 
 def evaluate_source_authority(url: str, publisher: str = "") -> tuple[float, bool]:
-    """
-    Score source authority in [0.0, 1.0] and determine whether it qualifies as verified.
-    Official government, academic, licensing, and standards bodies receive highest scores.
-    """
+    """Score source authority in [0.0, 1.0] and determine whether it qualifies as verified."""
     if not validate_source_url(url):
         return 0.25, False
     host = (urlparse(url).hostname or "").lower()
     pub_lower = (publisher or "").lower()
 
-    if any(host.endswith(tld) for tld in (".gov", ".gov.in", ".gov.uk", ".gov.au")):
+    if any(host.endswith(tld) for tld in (".gov", ".gov.in", ".gov.uk", ".gov.au", ".nic.in")):
         return 0.96, True
-    if any(host.endswith(tld) for tld in (".edu", ".ac.uk", ".edu.in")):
+    if any(host.endswith(tld) for tld in (".edu", ".ac.uk", ".edu.in", ".ac.in")):
         return 0.92, True
     if any(host == dom or host.endswith(f".{dom}") for dom in AUTHORITATIVE_DOMAINS):
         if "wikipedia.org" in host:
             return 0.72, True
-        return 0.88, True
+        return 0.89, True
     if host.endswith(".org") or any(
-        kw in pub_lower for kw in ("official", "council", "board", "institute", "authority", "university")
+        kw in pub_lower for kw in ("official", "council", "board", "institute", "authority", "university", "ministry")
     ):
         return 0.78, True
     return 0.55, False
@@ -115,11 +138,36 @@ def evaluate_regional_match(text: str, url: str, target_country: str) -> float:
     combined = f"{text} {url}".lower()
     if country_l in combined:
         return 1.0
-    if country_l == "india" and (".in" in url.lower() or "dgca" in combined or "icai" in combined):
+    if country_l == "india" and any(
+        tok in combined for tok in (".gov.in", ".nic.in", ".ac.in", "dgca", "icai", "upsc", "isro", "nrsc", "iirs", "ignou", "nptel", "ncert")
+    ):
         return 1.0
-    if country_l in {"us", "usa", "united states"} and (".gov" in url.lower() or "faa" in combined or "bls" in combined):
+    if country_l in {"us", "usa", "united states"} and any(
+        tok in combined for tok in (".gov", "faa", "bls", "nist", "usmle")
+    ):
         return 0.95
-    return 0.5
+    return 0.55
+
+
+def _infer_resource_type(url: str, title: str, content: str) -> str:
+    low = f"{url} {title} {content}".lower()
+    if url.lower().endswith(".pdf") or " pdf" in low:
+        return "PDF"
+    if any(k in low for k in ("nptel", "swayam", "coursera", "edx", "mooc", "course")):
+        return "Course"
+    if any(k in low for k in ("youtube.com", "lecture video", "webinar", "video lecture")):
+        return "Video"
+    if any(k in low for k in ("docs.", "documentation", "manual", "reference guide", "api guide")):
+        return "Official Documentation"
+    if any(k in low for k in ("arxiv.org", "journal", "research paper", "publication")):
+        return "Research Paper"
+    if any(k in low for k in ("previous year", "question paper", "syllabus")):
+        return "Exam Paper"
+    if any(k in low for k in ("textbook", "ncert", "egyankosh", "open textbook")):
+        return "Textbook"
+    if any(k in low for k in ("tutorial", "walkthrough", "hands-on")):
+        return "Tutorial"
+    return "Article"
 
 
 class DynamicWebSearcher:
@@ -169,10 +217,47 @@ class DynamicWebSearcher:
             logger.warning("Dynamic web search unavailable (%s): %s", provider, exc)
             return provider, []
 
+    def search_multi(
+        self,
+        queries: list[str],
+        country: str = "",
+        max_results_per_query: int = 4,
+        max_total: int = 6,
+    ) -> tuple[str, list[dict[str, Any]]]:
+        """Run up to 3 targeted search queries and deduplicate results by URL/title."""
+        provider_used = self.active_provider
+        if provider_used == "none" or not queries:
+            return "none", []
+
+        seen_urls: set[str] = set()
+        seen_titles: set[str] = set()
+        combined: list[dict[str, Any]] = []
+
+        for q in queries[:3]:
+            if len(combined) >= max_total:
+                break
+            prov, hits = self.search(q, country=country, max_results=max_results_per_query)
+            if prov:
+                provider_used = prov
+            for item in hits:
+                url = str(item.get("url", "")).strip().lower()
+                title = str(item.get("title", "")).strip().lower()
+                if (url and url in seen_urls) or (title and title in seen_titles):
+                    continue
+                if url:
+                    seen_urls.add(url)
+                if title:
+                    seen_titles.add(title)
+                combined.append(item)
+                if len(combined) >= max_total:
+                    break
+
+        return provider_used, combined
+
     def _search_tavily(
         self, query: str, country: str, max_results: int
     ) -> list[dict[str, Any]]:
-        scoped_query = f"{query} {country} official curriculum licensing requirements".strip()
+        scoped_query = f"{query} {country}".strip()
         resp = requests.post(
             "https://api.tavily.com/search",
             json={
@@ -197,15 +282,26 @@ class DynamicWebSearcher:
                 continue
             host = urlparse(url).hostname or "Web Source"
             authority, verified = evaluate_source_authority(url, host)
+            res_type = _infer_resource_type(url, title, content)
+            is_free_hint = any(
+                dom in host.lower()
+                for dom in (".gov", ".nic.in", ".ac.in", ".edu", "nptel", "swayam", "ignou", "ncert", "wikipedia", "arxiv")
+            )
             normalized.append(
                 {
                     "title": title or host,
                     "url": url,
                     "publisher": host,
+                    "description": content[:240],
                     "content": content,
                     "authority_score": authority,
                     "verified": verified,
                     "geographical_applicability": country or "Global",
+                    "resource_type": res_type,
+                    "difficulty_level": "Intermediate",
+                    "language": "English",
+                    "cost_tier": "Free" if is_free_hint else "Unverified",
+                    "content_kind": "study_resource",
                 }
             )
         return normalized
@@ -223,7 +319,7 @@ class DynamicWebSearcher:
                 "srlimit": max_results,
                 "format": "json",
             },
-            headers={"User-Agent": "CareerPilot-RAG/2.0"},
+            headers={"User-Agent": "CareerPilot-RAG/2.1"},
             timeout=self.timeout_seconds,
         )
         resp.raise_for_status()
@@ -243,7 +339,7 @@ class DynamicWebSearcher:
                     "titles": page_title,
                     "format": "json",
                 },
-                headers={"User-Agent": "CareerPilot-RAG/2.0"},
+                headers={"User-Agent": "CareerPilot-RAG/2.1"},
                 timeout=self.timeout_seconds,
             )
             extract_resp.raise_for_status()
@@ -252,7 +348,9 @@ class DynamicWebSearcher:
             for p in pages.values():
                 extract_text = str(p.get("extract", ""))
                 break
-            cleaned = sanitize_untrusted_text(extract_text or str(hit.get("snippet", "")), max_chars=2500)
+            cleaned = sanitize_untrusted_text(
+                extract_text or str(hit.get("snippet", "")), max_chars=2500
+            )
             if len(cleaned) < 40:
                 continue
             url = f"https://en.wikipedia.org/wiki/{page_title.replace(' ', '_')}"
@@ -262,10 +360,16 @@ class DynamicWebSearcher:
                     "title": page_title,
                     "url": url,
                     "publisher": "Wikipedia (Public Reference)",
+                    "description": cleaned[:240],
                     "content": cleaned,
                     "authority_score": authority,
                     "verified": verified,
                     "geographical_applicability": country or "Global",
+                    "resource_type": "Article",
+                    "difficulty_level": "Beginner",
+                    "language": "English",
+                    "cost_tier": "Free",
+                    "content_kind": "study_resource",
                 }
             )
         return normalized

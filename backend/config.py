@@ -39,7 +39,8 @@ TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "")
 RAG_SEARCH_PROVIDER = os.environ.get("RAG_SEARCH_PROVIDER", "auto").lower()
 RAG_CACHE_TTL_DAYS = int(os.environ.get("RAG_CACHE_TTL_DAYS", "30"))
 RAG_MIN_LOCAL_HITS = int(os.environ.get("RAG_MIN_LOCAL_HITS", "2"))
-RAG_MIN_SIMILARITY = float(os.environ.get("RAG_MIN_SIMILARITY", "0.28"))
+RAG_MIN_SIMILARITY = float(os.environ.get("RAG_MIN_SIMILARITY", "0.35"))
+RAG_ENABLE_WEB_FALLBACK = os.environ.get("RAG_ENABLE_WEB_FALLBACK", "true").strip().lower() in {"1", "true", "yes"}
 
 DEFAULT_CORS_ORIGINS = [
     "http://localhost:5173",

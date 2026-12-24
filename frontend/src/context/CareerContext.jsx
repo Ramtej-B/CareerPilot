@@ -401,11 +401,11 @@ export function CareerProvider({ children }) {
     []
   )
 
-  const handleQueryRag = useCallback(async (query, engine = 'chromadb', topK = 4) => {
+  const handleQueryRag = useCallback(async (query, engine = 'hybrid', topK = 5, context = {}) => {
     try {
-      return await queryRagKnowledge(query, engine, topK)
+      return await queryRagKnowledge(query, engine, topK, context)
     } catch (error) {
-      setGenerationError(extractApiError(error, 'RAG query failed.'))
+      setGenerationError(extractApiError(error, 'Study Library search is temporarily unavailable.'))
       return null
     }
   }, [])
