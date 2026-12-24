@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Bot, Loader2, Send, Sparkles } from 'lucide-react'
+import { Loader2, MessageSquare, Send, Sparkles } from 'lucide-react'
 import { useCareer } from '../context/CareerContext'
+import { Badge, Button, Card, EmptyState, NotificationBanner } from '../components/ui'
 
 const QUICK_PROMPTS = [
   'What should I study today?',
   'Why should I learn my top priority skill?',
   'Explain the first topic in my roadmap from scratch.',
-  'How far am I from completing my preparation?',
+  'How far am I from finishing my plan?',
   'Change my roadmap to 2 hours per day.',
-  'Recommend a free learning alternative for my roadmap.',
+  'Suggest free resources for my roadmap.',
 ]
 
 export default function AIMentor() {
@@ -28,22 +29,20 @@ export default function AIMentor() {
 
   if (!planResult) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-slate-800 bg-[#0b1120]/70 p-8 text-center">
-        <Bot className="mx-auto h-10 w-10 text-violet-400" />
-        <h2 className="mt-4 text-lg font-semibold text-white">
-          Generate a Roadmap to Activate AI Mentor
-        </h2>
-        <p className="mt-2 text-sm text-slate-400">
-          CareerPilot AI Mentor grounds every response in your actual roadmap, skill gaps, task completion, and RAG sources.
-        </p>
-        <Link
-          to="/"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white"
-        >
-          <Sparkles className="h-4 w-4" />
-          Go to Dashboard
-        </Link>
-      </div>
+      <EmptyState
+        icon={MessageSquare}
+        title="Start chatting with your AI Mentor"
+        description="Create a career roadmap first so your mentor can give advice tailored to your goal, skills, and schedule."
+        action={
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          >
+            <Sparkles className="h-4 w-4" />
+            Create My Roadmap
+          </Link>
+        }
+      />
     )
   }
 
@@ -61,73 +60,72 @@ export default function AIMentor() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-[#0b1120]/90 px-5 py-3.5">
+      <Card padding="p-4" className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs text-violet-400">Context-Grounded Coaching</p>
-          <h2 className="text-base font-semibold text-white">
-            {planResult.career_goal} (v{planResult.version || 1} •{' '}
-            {planResult.readiness_metrics?.preparation_readiness_score ?? 0}% Ready)
+          <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+            Roadmap Context
+          </p>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+            {planResult.career_goal}
           </h2>
         </div>
-        <Link
-          to="/roadmap"
-          className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:text-white"
-        >
-          View Roadmap
-        </Link>
-      </div>
+        <div className="flex items-center gap-2">
+          <Badge tone="indigo">
+            {planResult.readiness_metrics?.preparation_readiness_score ?? 0}% ready
+          </Badge>
+          <Link
+            to="/roadmap"
+            className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            View Roadmap
+          </Link>
+        </div>
+      </Card>
 
-      {/* Pending Mentor-triggered Adaptation Approvals */}
       {pendingProposals.map((prop) => (
-        <div
-          key={prop.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs"
-        >
-          <div>
-            <p className="font-semibold text-amber-100">{prop.summary}</p>
-            <p className="text-amber-200/85">{prop.reason}</p>
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
+        <NotificationBanner key={prop.id} tone="warning" title={prop.summary}>
+          <p>{prop.reason}</p>
+          <div className="mt-2.5 flex gap-2">
+            <Button
+              size="sm"
+              variant="amber"
               disabled={isMutating}
               onClick={() => handleAdaptRoadmap({ approve_proposal_id: prop.id })}
-              className="rounded-lg bg-amber-500 px-3 py-1.5 font-semibold text-slate-950"
             >
-              Approve & Apply
-            </button>
-            <button
-              type="button"
+              Approve Update
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
               disabled={isMutating}
               onClick={() => handleAdaptRoadmap({ dismiss_proposal_id: prop.id })}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-300"
             >
               Dismiss
-            </button>
+            </Button>
           </div>
-        </div>
+        </NotificationBanner>
       ))}
 
-      {/* Quick Prompt Chips */}
-      <div className="flex flex-wrap gap-1.5">
+      {/* Suggested Questions */}
+      <div className="flex flex-wrap gap-2">
         {QUICK_PROMPTS.map((q) => (
           <button
             key={q}
             type="button"
             disabled={isMutating}
             onClick={() => handleSendMentorMessage(q)}
-            className="rounded-xl border border-slate-800 bg-[#0b1120] px-3 py-1.5 text-xs text-slate-300 transition-colors hover:border-violet-500/40 hover:text-white disabled:opacity-50"
+            className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
           >
             {q}
           </button>
         ))}
       </div>
 
-      {/* Conversation History */}
-      <div className="min-h-[380px] space-y-4 rounded-2xl border border-slate-800/90 bg-[#0b1120]/90 p-5">
+      {/* Conversation */}
+      <Card padding="p-5" className="min-h-[380px] space-y-4">
         {mentorMessages.length === 0 && (
-          <div className="py-12 text-center text-sm text-slate-400">
-            Ask your CareerPilot AI Mentor anything about your roadmap, prerequisites, exercises, or schedule adjustments.
+          <div className="py-16 text-center text-sm text-gray-500 dark:text-slate-400">
+            Ask a question above or type below to get guidance on your career roadmap.
           </div>
         )}
 
@@ -137,56 +135,53 @@ export default function AIMentor() {
             className={[
               'rounded-2xl p-4 text-sm',
               msg.role === 'user'
-                ? 'ml-auto max-w-xl border border-violet-500/30 bg-violet-600/15 text-white'
-                : 'mr-auto max-w-3xl border border-slate-800 bg-slate-950/70 text-slate-200',
+                ? 'ml-auto max-w-xl bg-indigo-600 text-white dark:bg-indigo-500'
+                : 'mr-auto max-w-3xl border border-gray-200 bg-gray-50 text-gray-800 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200',
             ].join(' ')}
           >
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              {msg.role === 'user' ? 'You' : 'CareerPilot AI Mentor'}
+            <p
+              className={[
+                'mb-1 text-[11px] font-semibold uppercase tracking-wider',
+                msg.role === 'user' ? 'text-indigo-100' : 'text-gray-500 dark:text-slate-400',
+              ].join(' ')}
+            >
+              {msg.role === 'user' ? 'You' : 'CareerPilot Mentor'}
             </p>
-            <div className="cp-markdown">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {msg.content}
-              </ReactMarkdown>
-            </div>
-            {msg.metadata?.rag_citations?.length > 0 && (
-              <div className="mt-3 border-t border-slate-800 pt-2 text-[11px] text-slate-400">
-                Sources:{' '}
-                {msg.metadata.rag_citations.map((c) => c.title).join(' • ')}
+            {msg.role === 'user' ? (
+              <p className="leading-relaxed">{msg.content}</p>
+            ) : (
+              <div className="cp-markdown">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
               </div>
             )}
           </div>
         ))}
 
         {isMutating && (
-          <div className="flex items-center gap-2 text-xs text-violet-300">
+          <div className="flex items-center gap-2 text-xs text-indigo-600 dark:text-indigo-400">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Retrieving roadmap context & thinking...
+            Thinking through your roadmap...
           </div>
         )}
-      </div>
+      </Card>
 
       {generationError && (
-        <p className="text-xs text-rose-400">{generationError}</p>
+        <NotificationBanner tone="error">{generationError}</NotificationBanner>
       )}
 
-      <form onSubmit={onSubmit} className="flex gap-2">
+      <form onSubmit={onSubmit} className="flex gap-2.5">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={isMutating}
-          placeholder="Ask your AI Mentor or request a roadmap adaptation..."
-          className="flex-1 rounded-xl border border-slate-800 bg-[#0b1120] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+          placeholder="Ask your mentor a question..."
+          className="flex-1 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-gray-100 dark:placeholder:text-slate-500"
         />
-        <button
-          type="submit"
-          disabled={isMutating || !input.trim()}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
-        >
+        <Button type="submit" disabled={isMutating || !input.trim()} className="px-5">
           <Send className="h-4 w-4" />
           Send
-        </button>
+        </Button>
       </form>
     </div>
   )

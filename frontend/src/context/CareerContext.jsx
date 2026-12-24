@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { useAuth } from './AuthContext'
 import {
-  API_BASE_URL,
   adaptRoadmap,
   checkBackendHealth,
   extractApiError,
@@ -64,10 +63,9 @@ export function CareerProvider({ children }) {
 
   const [backendStatus, setBackendStatus] = useState({
     state: 'checking',
-    message: 'Checking backend connection...',
+    message: 'Connecting...',
     details: null,
     lastChecked: null,
-    apiUrl: API_BASE_URL,
   })
 
   const refreshSavedRoadmaps = useCallback(async () => {
@@ -97,22 +95,20 @@ export function CareerProvider({ children }) {
       setBackendStatus({
         state: isHealthy ? 'connected' : 'offline',
         message: isHealthy
-          ? 'Flask + LangGraph API online'
-          : `Unexpected health status: ${data?.status || 'unknown'}`,
-        details: data,
+          ? 'Online'
+          : 'CareerPilot is temporarily unavailable. Please try again shortly.',
+        details: null,
         lastChecked: new Date().toISOString(),
-        apiUrl: API_BASE_URL,
       })
       if (isHealthy && isAuthenticated) {
         refreshSavedRoadmaps()
       }
-    } catch (error) {
+    } catch {
       setBackendStatus({
         state: 'offline',
-        message: extractApiError(error, 'Backend unreachable'),
+        message: 'CareerPilot is temporarily unavailable. Please try again shortly.',
         details: null,
         lastChecked: new Date().toISOString(),
-        apiUrl: API_BASE_URL,
       })
     }
   }, [isAuthenticated, refreshSavedRoadmaps])
@@ -135,7 +131,7 @@ export function CareerProvider({ children }) {
     setBackendStatus((prev) => ({
       ...prev,
       state: 'checking',
-      message: 'Checking backend connection...',
+      message: 'Connecting...',
     }))
     await runHealthProbe()
   }, [runHealthProbe])
@@ -230,13 +226,13 @@ export function CareerProvider({ children }) {
         if (roadmap) {
           hydrateRoadmap(roadmap, {
             versions: [
-              {
-                version: roadmap.version || 1,
-                adaptation_reason: 'Initial universal AI roadmap generated',
-                created_at: roadmap.created_at,
-                career_goal: roadmap.career_goal,
-                readiness_score: roadmap.readiness_metrics?.preparation_readiness_score || 0,
-              },
+            {
+              version: roadmap.version || 1,
+              adaptation_reason: 'Initial personalized roadmap created',
+              created_at: roadmap.created_at,
+              career_goal: roadmap.career_goal,
+              readiness_score: roadmap.readiness_metrics?.preparation_readiness_score || 0,
+            },
             ],
             assessment_attempts: [],
             mentor_messages: [],
@@ -264,7 +260,7 @@ export function CareerProvider({ children }) {
       } catch (error) {
         const message = extractApiError(
           error,
-          'Failed to generate your career roadmap. Please try again.'
+          'We could not create your career roadmap right now. Please try again.'
         )
         setGenerationError(message)
         return null

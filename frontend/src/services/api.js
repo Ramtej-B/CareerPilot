@@ -88,12 +88,11 @@ apiClient.interceptors.response.use(
 export function extractApiError(error, fallbackMessage) {
   if (axios.isAxiosError(error)) {
     if (error.code === 'ECONNABORTED') {
-      return 'The request timed out while waiting for the AI agents. Please try again.'
+      return 'This is taking longer than expected. Please try again in a moment.'
     }
 
     if (!error.response) {
-      const target = API_BASE_URL || window.location.origin
-      return `Unable to reach the CareerPilot backend at ${target}. Make sure the Flask server is running.`
+      return 'CareerPilot is temporarily unavailable. Please try again shortly.'
     }
 
     const { status, data } = error.response
@@ -105,42 +104,35 @@ export function extractApiError(error, fallbackMessage) {
 
     if (status === 401 || status === 403) {
       if (errorCode === 'token_expired') {
-        return serverMessage || 'Your session has expired. Please sign in again.'
+        return 'Your session has expired. Please sign in again.'
       }
       if (errorCode === 'invalid_credentials') {
-        return serverMessage || 'Invalid username or password.'
+        return 'Invalid username or password. Please check and try again.'
       }
-      return serverMessage || 'Authentication required. Please sign in to continue.'
+      return serverMessage || 'Please sign in to continue.'
     }
 
     if (status === 429) {
-      if (errorCode === 'groq_rate_limit') {
-        return serverMessage || 'Groq AI rate limit reached. Please wait a moment and try again.'
-      }
       const retry = data?.retry_after_seconds
       return retry
-        ? `API rate limit exceeded. Please wait ${retry} seconds and try again.`
-        : serverMessage || 'Too many requests. Please slow down and try again.'
-    }
-
-    if (serverMessage) {
-      return serverMessage
+        ? `We are handling a lot of requests right now. Please wait ${retry} seconds and try again.`
+        : 'Too many requests right now. Please pause briefly and try again.'
     }
 
     if (status === 404) {
-      return 'Requested resource or endpoint was not found on the backend (404).'
+      return 'We could not find what you were looking for. Please refresh and try again.'
     }
     if (status === 400 || status === 422) {
-      return 'Invalid request payload. Please verify your career planning inputs.'
+      return serverMessage || 'Please check your details and try again.'
     }
     if (status >= 500) {
-      return `Backend server error (${status}). Please check the Flask server logs.`
+      return 'CareerPilot is temporarily unavailable. Please try again shortly.'
     }
 
-    return `Request failed with status ${status}.`
+    return serverMessage || fallbackMessage || 'Something went wrong. Please try again.'
   }
 
-  return error?.message || fallbackMessage
+  return error?.message || fallbackMessage || 'Something went wrong. Please try again.'
 }
 
 export async function loginUser(username, password) {

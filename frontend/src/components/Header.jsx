@@ -1,183 +1,82 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { LogOut, Menu, RefreshCw, Sparkles, User, Wifi, WifiOff } from 'lucide-react'
+import { LogOut, Menu, MessageSquare } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useCareer } from '../context/CareerContext'
+import { ThemeToggle } from './ui'
 
 const ROUTE_META = {
-  '/': {
-    title: 'Universal Career Planning Dashboard',
-    subtitle: 'Enter any profession or natural language goal to orchestrate a personalized LangGraph roadmap.',
-  },
-  '/career-search': {
-    title: 'Universal Career & Skill Search',
-    subtitle: 'Explore any profession, pivot your target career, or load saved roadmaps.',
-  },
-  '/profile': {
-    title: 'Student Profile & Onboarding',
-    subtitle: 'Manage your background, constraints, existing skills, and study commitment.',
-  },
-  '/roadmap': {
-    title: 'Interactive Career Roadmap',
-    subtitle: 'Explore dependency graphs, adaptive phases, daily tasks, and revision history.',
-  },
-  '/skill-graph': {
-    title: 'Skill Dependency Graph',
-    subtitle: 'Inspect topological prerequisite ordering and unlocked competencies.',
-  },
-  '/skill-gap': {
-    title: 'Skill Gap Analysis',
-    subtitle: 'Deterministic comparison of your current competencies against target role requirements.',
-  },
-  '/study-planner': {
-    title: 'Daily Study Planner',
-    subtitle: 'Manage daily tasks, weekly deliverables, and adaptive deadline shifts.',
-  },
-  '/skill-assessment': {
-    title: 'Skill Gap & Competency Assessment',
-    subtitle: 'Deterministic deficit analysis paired with verified quizzes and practical checks.',
-  },
-  '/progress-tracker': {
-    title: 'Progress Analytics & Tracker',
-    subtitle: 'Log tasks, simulate schedule changes, and inspect closed-loop roadmap adaptations.',
-  },
-  '/learning-resources': {
-    title: 'Grounded Learning & RAG Knowledge Base',
-    subtitle: 'Browse cited resources and manage ChromaDB / FAISS reference documents.',
-  },
-  '/ai-mentor': {
-    title: 'AI Career Mentor',
-    subtitle: 'Context-aware coaching grounded in your roadmap, progress, and RAG citations.',
-  },
-  '/agent-activity': {
-    title: 'Multi-Agent Activity & Approvals',
-    subtitle: 'Inspect LangGraph execution history and approve or dismiss adaptive recommendations.',
-  },
-  '/revision-history': {
-    title: 'Roadmap Revision History',
-    subtitle: 'Audit versioned roadmap updates and review pending major adaptations.',
-  },
-  '/mock-interviews': {
-    title: 'Role-Specific Practical & Interview Prep',
-    subtitle: 'Practice rubric-evaluated scenarios tailored to your target profession.',
-  },
-  '/settings': {
-    title: 'Workspace & Adaptation Settings',
-    subtitle: 'Adjust study pacing, select RAG retrieval engines, and switch saved roadmaps.',
-  },
+  '/': { title: 'Home', subtitle: 'Your career preparation overview' },
+  '/careers': { title: 'My Careers', subtitle: 'Explore goals and manage saved plans' },
+  '/career-search': { title: 'My Careers', subtitle: 'Explore goals and manage saved plans' },
+  '/profile': { title: 'My Profile', subtitle: 'Your education, skills, and learning goals' },
+  '/roadmap': { title: 'My Roadmap', subtitle: 'Your step-by-step personalized learning path' },
+  '/skill-graph': { title: 'Skill Roadmap', subtitle: 'See how skills connect and unlock' },
+  '/skill-gap': { title: 'Skills to Build', subtitle: 'Focus areas tailored to your goal' },
+  '/study-planner': { title: 'Study Planner', subtitle: 'Organize your daily and weekly study schedule' },
+  '/skill-assessment': { title: 'Skill Assessment', subtitle: 'Check your understanding with quizzes and exercises' },
+  '/progress-tracker': { title: 'My Progress', subtitle: 'Track completed lessons, skills, and milestones' },
+  '/learning-resources': { title: 'Learning Resources', subtitle: 'Helpful guides and materials for your goal' },
+  '/ai-mentor': { title: 'AI Mentor', subtitle: 'Ask questions and get guidance on your path' },
+  '/revision-history': { title: 'Plan Update History', subtitle: 'See how your roadmap has evolved over time' },
+  '/mock-interviews': { title: 'Mock Interviews', subtitle: 'Practice realistic scenarios with clear feedback' },
+  '/settings': { title: 'Settings', subtitle: 'Manage your profile, theme, and learning preferences' },
 }
 
 export default function Header({ onOpenMobileMenu }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const { backendStatus, refreshHealth, planResult } = useCareer()
+  const { planResult } = useCareer()
 
   const meta = ROUTE_META[pathname] || {
     title: 'CareerPilot',
-    subtitle: 'Continuously adapts your career-preparation plan.',
+    subtitle: 'Your personalized career preparation platform',
   }
 
-  const isConnected = backendStatus.state === 'connected'
-  const isChecking = backendStatus.state === 'checking'
+  const initial = user?.username ? user.username.charAt(0).toUpperCase() : 'U'
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/70 bg-[#0a101f]/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-gray-200 bg-[var(--bg-header)] backdrop-blur-md dark:border-slate-800/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 text-slate-300 transition-colors hover:border-slate-700 hover:text-white lg:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label="Open navigation menu"
           >
             <Menu className="h-5 w-5" />
           </button>
 
           <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold tracking-tight text-white sm:text-lg">
+            <h1 className="truncate text-base font-semibold tracking-tight text-gray-900 sm:text-lg dark:text-gray-100">
               {meta.title}
             </h1>
-            <p className="hidden truncate text-xs text-slate-400 sm:block">
+            <p className="hidden truncate text-xs text-gray-500 sm:block dark:text-slate-400">
               {meta.subtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5">
-          {planResult && pathname !== '/roadmap' && (
+        <div className="flex shrink-0 items-center gap-2">
+          {planResult && pathname !== '/ai-mentor' && (
             <Link
-              to="/roadmap"
-              className="hidden items-center gap-1.5 rounded-xl border border-teal-500/30 bg-teal-500/10 px-3 py-1.5 text-xs font-medium text-teal-200 transition-colors hover:bg-teal-500/20 sm:inline-flex"
+              to="/ai-mentor"
+              className="hidden items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100 sm:inline-flex dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25"
             >
-              <Sparkles className="h-3.5 w-3.5 text-teal-400" />
-              Interactive Roadmap
+              <MessageSquare className="h-3.5 w-3.5" />
+              Ask Mentor
             </Link>
           )}
 
-          <div
-            className={[
-              'flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors',
-              isConnected
-                ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300'
-                : isChecking
-                  ? 'border-blue-500/25 bg-blue-500/10 text-blue-300'
-                  : 'border-rose-500/25 bg-rose-500/10 text-rose-300',
-            ].join(' ')}
-            title={`${backendStatus.apiUrl} — ${backendStatus.message}`}
-          >
-            <span className="relative flex h-2 w-2">
-              {(isConnected || isChecking) && (
-                <span
-                  className={[
-                    'absolute inline-flex h-full w-full animate-ping rounded-full opacity-75',
-                    isConnected ? 'bg-emerald-400' : 'bg-blue-400',
-                  ].join(' ')}
-                />
-              )}
-              <span
-                className={[
-                  'relative inline-flex h-2 w-2 rounded-full',
-                  isConnected
-                    ? 'bg-emerald-400'
-                    : isChecking
-                      ? 'bg-blue-400'
-                      : 'bg-rose-400',
-                ].join(' ')}
-              />
-            </span>
-
-            {isConnected ? (
-              <Wifi className="hidden h-3.5 w-3.5 sm:block" />
-            ) : !isChecking ? (
-              <WifiOff className="hidden h-3.5 w-3.5 sm:block" />
-            ) : null}
-
-            <span className="whitespace-nowrap">
-              {isConnected
-                ? 'API Connected'
-                : isChecking
-                  ? 'Checking API...'
-                  : 'API Offline'}
-            </span>
-
-            <button
-              type="button"
-              onClick={refreshHealth}
-              disabled={isChecking}
-              className="ml-0.5 rounded-md p-0.5 text-current/75 transition-colors hover:bg-white/10 hover:text-current disabled:opacity-50"
-              aria-label="Refresh backend connection status"
-              title="Re-check /api/health"
-            >
-              <RefreshCw
-                className={`h-3 w-3 ${isChecking ? 'animate-spin' : ''}`}
-              />
-            </button>
-          </div>
+          <ThemeToggle />
 
           {user && (
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs text-slate-300">
-              <User className="h-3.5 w-3.5 text-teal-400" />
-              <span className="hidden max-w-[100px] truncate font-medium sm:inline">
+            <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 dark:border-slate-700/80 dark:bg-slate-900">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-[11px] font-semibold text-white dark:bg-indigo-500">
+                {initial}
+              </div>
+              <span className="hidden max-w-[110px] truncate text-xs font-medium text-gray-700 sm:inline dark:text-slate-200">
                 {user.username}
               </span>
               <button
@@ -186,7 +85,7 @@ export default function Header({ onOpenMobileMenu }) {
                   await logout()
                   navigate('/login', { replace: true })
                 }}
-                className="ml-1 inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-rose-300"
+                className="rounded-lg p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-red-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-red-400"
                 title="Sign out"
                 aria-label="Sign out"
               >

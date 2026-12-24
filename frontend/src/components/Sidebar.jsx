@@ -1,144 +1,52 @@
 import { NavLink } from 'react-router-dom'
 import {
-  Activity,
   BarChart3,
   BookOpen,
-  Bot,
   CalendarDays,
   Compass,
-  GitBranch,
-  History,
-  Layers,
-  LayoutDashboard,
+  Home,
   Map,
+  MessageSquare,
   Mic,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
   Settings,
   Target,
-  UserCheck,
   X,
 } from 'lucide-react'
+import { BrandLogo } from './ui'
 import { useCareer } from '../context/CareerContext'
 
-const NAV_ITEMS = [
+const NAV_SECTIONS = [
   {
-    label: 'Dashboard',
-    to: '/',
-    icon: LayoutDashboard,
-    section: 'core',
+    label: 'Overview',
+    items: [
+      { label: 'Home', to: '/', icon: Home, end: true },
+      { label: 'My Careers', to: '/careers', icon: Compass },
+    ],
   },
   {
-    label: 'Career Search',
-    to: '/career-search',
-    icon: Search,
-    section: 'core',
+    label: 'Preparation',
+    items: [
+      { label: 'My Roadmap', to: '/roadmap', icon: Map },
+      { label: 'Study Planner', to: '/study-planner', icon: CalendarDays },
+      { label: 'Skill Assessment', to: '/skill-assessment', icon: Target },
+      { label: 'Learning Resources', to: '/learning-resources', icon: BookOpen },
+      { label: 'My Progress', to: '/progress-tracker', icon: BarChart3 },
+    ],
   },
   {
-    label: 'Student Profile',
-    to: '/profile',
-    icon: UserCheck,
-    section: 'core',
+    label: 'Career Development',
+    items: [
+      { label: 'AI Mentor', to: '/ai-mentor', icon: MessageSquare },
+      { label: 'Mock Interviews', to: '/mock-interviews', icon: Mic },
+    ],
   },
   {
-    label: 'Career Roadmap',
-    to: '/roadmap',
-    icon: Map,
-    section: 'core',
-  },
-  {
-    label: 'Skill Graph',
-    to: '/skill-graph',
-    icon: GitBranch,
-    section: 'core',
-  },
-  {
-    label: 'Skill Gap Analysis',
-    to: '/skill-gap',
-    icon: Layers,
-    section: 'core',
-  },
-  {
-    label: 'Study Planner',
-    to: '/study-planner',
-    icon: CalendarDays,
-    section: 'adaptive',
-  },
-  {
-    label: 'Skill Assessment',
-    to: '/skill-assessment',
-    icon: Target,
-    section: 'adaptive',
-  },
-  {
-    label: 'Progress Analytics',
-    to: '/progress-tracker',
-    icon: BarChart3,
-    section: 'adaptive',
-  },
-  {
-    label: 'Learning Resources',
-    to: '/learning-resources',
-    icon: BookOpen,
-    section: 'adaptive',
-  },
-  {
-    label: 'AI Mentor',
-    to: '/ai-mentor',
-    icon: Bot,
-    section: 'adaptive',
-  },
-  {
-    label: 'Mock Interviews',
-    to: '/mock-interviews',
-    icon: Mic,
-    section: 'adaptive',
-  },
-  {
-    label: 'Agent Activity',
-    to: '/agent-activity',
-    icon: Activity,
-    section: 'system',
-  },
-  {
-    label: 'Revision History',
-    to: '/revision-history',
-    icon: History,
-    section: 'system',
-  },
-  {
-    label: 'Settings',
-    to: '/settings',
-    icon: Settings,
-    section: 'system',
+    label: 'Account',
+    items: [{ label: 'Settings', to: '/settings', icon: Settings }],
   },
 ]
-
-function BrandLogo({ collapsed }) {
-  return (
-    <div className="flex items-center gap-3 overflow-hidden">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 via-cyan-500 to-sky-500 shadow-lg shadow-teal-950/60 ring-1 ring-white/15">
-        <Compass className="h-5 w-5 text-slate-950" />
-      </div>
-      {!collapsed && (
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-base font-semibold tracking-tight text-white">
-              CareerPilot
-            </span>
-            <span className="rounded-md bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-medium text-teal-300 ring-1 ring-teal-500/30">
-              AI
-            </span>
-          </div>
-          <p className="truncate text-[11px] text-slate-400">
-            Universal Career Agent
-          </p>
-        </div>
-      )}
-    </div>
-  )
-}
 
 export default function Sidebar({
   isCollapsed,
@@ -147,99 +55,78 @@ export default function Sidebar({
   onCloseMobile,
 }) {
   const { planResult } = useCareer()
-
   const readiness = planResult?.readiness_metrics?.preparation_readiness_score
 
-  const renderNavLinks = (collapsed) => (
-    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary Navigation">
-      {!collapsed && (
-        <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          Planning & Roadmap
-        </p>
-      )}
-      {NAV_ITEMS.map((item, index) => {
-        const Icon = item.icon
-        const prevSection = index > 0 ? NAV_ITEMS[index - 1].section : null
-        const showAdaptiveHeader = !collapsed && item.section === 'adaptive' && prevSection !== 'adaptive'
-        const showSystemHeader = !collapsed && item.section === 'system' && prevSection !== 'system'
-
-        return (
-          <div key={item.to}>
-            {showAdaptiveHeader && (
-              <p className="mb-2 mt-5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Adaptive Copilot
-              </p>
-            )}
-            {showSystemHeader && (
-              <p className="mb-2 mt-5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                System
-              </p>
-            )}
-            <NavLink
-              to={item.to}
-              end={item.to === '/'}
-              onClick={onCloseMobile}
-              title={collapsed ? item.label : undefined}
-              className={({ isActive }) =>
-                [
-                  'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
-                  collapsed ? 'justify-center px-2' : '',
-                  isActive
-                    ? 'bg-gradient-to-r from-teal-500/20 via-cyan-500/15 to-sky-500/10 text-white ring-1 ring-teal-500/35 shadow-sm shadow-teal-950/30'
-                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white',
-                ].join(' ')
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    className={[
-                      'h-[18px] w-[18px] shrink-0 transition-colors',
-                      isActive
-                        ? 'text-teal-400'
-                        : 'text-slate-400 group-hover:text-sky-400',
-                    ].join(' ')}
-                  />
-                  {!collapsed && (
-                    <span className="flex-1 truncate">{item.label}</span>
-                  )}
-                  {!collapsed && item.to === '/roadmap' && planResult && (
-                    <span
-                      className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30"
-                      title="Active roadmap version"
-                    >
-                      v{planResult.version || 1}
-                    </span>
-                  )}
-                </>
-              )}
-            </NavLink>
-          </div>
-        )
-      })}
+  const renderNav = (collapsed) => (
+    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+      {NAV_SECTIONS.map((section) => (
+        <div key={section.label} className="space-y-1">
+          {!collapsed && (
+            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500">
+              {section.label}
+            </p>
+          )}
+          {section.items.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={onCloseMobile}
+                title={collapsed ? item.label : undefined}
+                className={({ isActive }) =>
+                  [
+                    'group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                    collapsed ? 'justify-center px-2' : '',
+                    isActive
+                      ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300'
+                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-gray-100',
+                  ].join(' ')
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={[
+                        'h-[18px] w-[18px] shrink-0 transition-colors',
+                        isActive
+                          ? 'text-indigo-600 dark:text-indigo-400'
+                          : 'text-gray-400 group-hover:text-gray-700 dark:text-slate-500 dark:group-hover:text-slate-300',
+                      ].join(' ')}
+                    />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </>
+                )}
+              </NavLink>
+            )
+          })}
+        </div>
+      ))}
     </nav>
   )
 
   return (
     <>
+      {/* Desktop Sidebar */}
       <aside
         className={[
-          'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-slate-800/70 bg-[#0a101f]/90 backdrop-blur-xl transition-all duration-200',
-          isCollapsed ? 'lg:w-[76px]' : 'lg:w-64',
+          'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-gray-200 bg-[var(--bg-sidebar)] transition-all duration-200 dark:border-slate-800/80',
+          isCollapsed ? 'lg:w-[72px]' : 'lg:w-64',
         ].join(' ')}
       >
         <div
           className={[
-            'flex h-16 items-center border-b border-slate-800/80 px-4',
+            'flex h-16 items-center border-b border-gray-200 px-4 dark:border-slate-800/80',
             isCollapsed ? 'justify-center' : 'justify-between',
           ].join(' ')}
         >
-          <BrandLogo collapsed={isCollapsed} />
+          <BrandLogo collapsed={isCollapsed} showTagline />
           {!isCollapsed && (
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100"
+              className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
             >
@@ -249,11 +136,11 @@ export default function Sidebar({
         </div>
 
         {isCollapsed && (
-          <div className="flex justify-center border-b border-slate-800/60 py-2">
+          <div className="flex justify-center border-b border-gray-200 py-2 dark:border-slate-800/80">
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100"
+              className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               aria-label="Expand sidebar"
               title="Expand sidebar"
             >
@@ -262,57 +149,59 @@ export default function Sidebar({
           </div>
         )}
 
-        {renderNavLinks(isCollapsed)}
+        {renderNav(isCollapsed)}
 
         {!isCollapsed && (
-          <div className="border-t border-slate-800/80 p-3">
-            <div className="rounded-xl border border-slate-800/90 bg-slate-900/70 p-3">
+          <div className="border-t border-gray-200 p-3 dark:border-slate-800/80">
+            <div className="rounded-xl bg-gray-50 p-3 dark:bg-slate-900/70">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium text-slate-200">
-                  Active Roadmap
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+                  Active Goal
                 </p>
                 {typeof readiness === 'number' && (
-                  <span className="text-[11px] font-semibold text-teal-300">
+                  <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                     {readiness}%
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 truncate text-[11px] text-slate-400">
-                {planResult ? planResult.career_goal : 'No roadmap generated yet'}
+              <p className="mt-1 truncate text-xs font-medium text-gray-900 dark:text-gray-100">
+                {planResult ? planResult.career_goal : 'No career plan yet'}
               </p>
             </div>
           </div>
         )}
       </aside>
 
+      {/* Mobile Drawer Backdrop */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-gray-900/50 backdrop-blur-xs lg:hidden dark:bg-black/70"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
       )}
 
+      {/* Mobile Drawer */}
       <aside
         className={[
-          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-800 bg-[#0a101f] shadow-2xl transition-transform duration-200 lg:hidden',
+          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-gray-200 bg-[var(--bg-sidebar)] shadow-2xl transition-transform duration-200 lg:hidden dark:border-slate-800',
           isMobileOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
-        aria-label="Mobile Navigation"
+        aria-label="Mobile navigation"
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-800/80 px-4">
-          <BrandLogo collapsed={false} />
+        <div className="flex h-16 items-center justify-between border-b border-gray-200 px-4 dark:border-slate-800">
+          <BrandLogo collapsed={false} showTagline />
           <button
             type="button"
             onClick={onCloseMobile}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+            className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label="Close navigation menu"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {renderNavLinks(false)}
+        {renderNav(false)}
       </aside>
     </>
   )
