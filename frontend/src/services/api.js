@@ -248,14 +248,4 @@ export async function ingestRagDocument(payload) {
   return response.data
 }
 
-export async function queryRagKnowledge(query, engine = 'hybrid', topK = 5, context = {}) {
-  const response = await apiClient.post('/api/rag/query', {
-    query,
-    engine,
-    top_k: topK,
-    ...context,
-  })
-  return response.data
-}
-
 export default apiClient

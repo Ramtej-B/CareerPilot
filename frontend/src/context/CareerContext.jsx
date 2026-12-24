@@ -11,7 +11,6 @@ import {
   ingestRagDocument,
   listSavedRoadmaps,
   parseSkillsInput,
-  queryRagKnowledge,
   sendMentorMessage,
   submitSkillAssessment,
   toggleRoadmapTask,
@@ -401,15 +400,6 @@ export function CareerProvider({ children }) {
     []
   )
 
-  const handleQueryRag = useCallback(async (query, engine = 'hybrid', topK = 5, context = {}) => {
-    try {
-      return await queryRagKnowledge(query, engine, topK, context)
-    } catch (error) {
-      setGenerationError(extractApiError(error, 'Study Library search is temporarily unavailable.'))
-      return null
-    }
-  }, [])
-
   const clearPlan = useCallback(() => {
     setPlanResult(null)
     setVersions([])
@@ -446,7 +436,6 @@ export function CareerProvider({ children }) {
     handleAdaptRoadmap,
     handleSendMentorMessage,
     handleIngestRagDocument,
-    handleQueryRag,
     clearPlan,
   }
 
